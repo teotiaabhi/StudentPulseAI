@@ -140,8 +140,13 @@ async def unhandled_exception_handler(_request: Request, exc: Exception) -> JSON
     return JSONResponse(status_code=500, content={"detail": "An internal server error occurred."})
 
 
+
 @app.middleware("http")
 async def protect_demo_mode(request: Request, call_next):
+    # Allow CORS preflight requests without authentication.
+    if request.method == "OPTIONS":
+        return await call_next(request)
+
     path = request.url.path
     if not path.startswith("/api/v1/") or path == "/api/v1/health":
         return await call_next(request)
@@ -155,19 +160,40 @@ async def protect_demo_mode(request: Request, call_next):
         try:
             authorization = request.headers.get("authorization")
             if not authorization or not authorization.startswith("Bearer "):
-                raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Authentication required.")
-            identity = verify_supabase_access_token(authorization.split(" ", 1)[1].strip())
+                raise HTTPException(
+                    status_code=status.HTTP_401_UNAUTHORIZED,
+                    detail="Authentication required."
+                )
+            identity = verify_supabase_access_token(
+                authorization.split(" ", 1)[1].strip()
+            )
         except HTTPException as exc:
-            return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
+            return JSONResponse(
+                status_code=exc.status_code,
+                content={"detail": exc.detail}
+            )
 
         request.state.supabase_identity = identity
         auth_id = str(identity["id"])
         email = str(identity["email"]).strip().lower()
-        user = db.query(User).filter(User.supabase_auth_id == auth_id, User.is_active.is_(True)).first()
+
+        user = db.query(User).filter(
+            User.supabase_auth_id == auth_id,
+            User.is_active.is_(True)
+        ).first()
+
         if user is None:
-            user = db.query(User).filter(User.email == email, User.is_active.is_(True)).first()
+            user = db.query(User).filter(
+                User.email == email,
+                User.is_active.is_(True)
+            ).first()
+
         if user is None:
-            return JSONResponse(status_code=status.HTTP_401_UNAUTHORIZED, content={"detail": "Account profile is not available."})
+            return JSONResponse(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                content={"detail": "Account profile is not available."}
+            )
+
         is_setup_request = (
             request.query_params.get("setup") == "1"
             and not user.onboarding_completed
@@ -176,10 +202,13 @@ async def protect_demo_mode(request: Request, call_next):
                 or path.startswith("/api/v1/documents")
             )
         )
+
         if user.data_mode == "demo" and not is_setup_request:
             return JSONResponse(
                 status_code=status.HTTP_403_FORBIDDEN,
-                content={"detail": "Demo mode uses sample data. Switch to My Data to access your records."},
+                content={
+                    "detail": "Demo mode uses sample data. Switch to My Data to access your records."
+                },
             )
     finally:
         db.close()
