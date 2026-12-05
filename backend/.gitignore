@@ -1,0 +1,46 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+studentpulse.db
+private_uploads/
+.env
+.env.*
+!.env.example
+!.env.supabase.example
+# Environment secrets
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Databases and private uploads
+*.db
+*.sqlite
+*.sqlite3
+uploads/
+storage/
+
+# Node
+node_modules/
+dist/
+
+# Build and caches
+.next/
+.vite/
+coverage/
+
+# IDE and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+# Keep safe environment templates tracked
+!.env.example
+!.env.supabase.example

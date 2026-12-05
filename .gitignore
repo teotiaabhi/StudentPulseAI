@@ -1,0 +1,39 @@
+@'
+# Environment secrets
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.supabase.example
+!**/.env.sample
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Private uploads and storage
+**/uploads/
+**/private_storage/
+
+# Node
+**/node_modules/
+**/dist/
+**/.next/
+**/.vite/
+**/coverage/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+'@ | Set-Content -Encoding UTF8 .gitignore
